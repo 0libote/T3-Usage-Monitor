@@ -382,10 +382,14 @@ def async_register_dashboard(hass: HomeAssistant, entry) -> None:
 
     @callback
     def registry_changed(event):
-        # Renames and newly discovered windows must refresh the layout as soon
-        # as the registry knows their IDs, rather than waiting for the next poll.
         entity = er.async_get(hass).async_get(event.data["entity_id"])
-        if entity and entity.config_entry_id == entry.entry_id:
-            _notify_dashboard_updated(dashboard)
+        if not entity or entity.config_entry_id != entry.entry_id:
+            return
+        # HA also registers disabled detail sensors and sets options on new gauges.
+        if event.data["action"] == "create" and entity.disabled:
+            return
+        if event.data["action"] == "update" and event.data["changes"].keys() == {"options"}:
+            return
+        _notify_dashboard_updated(dashboard)
 
     entry.async_on_unload(hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, registry_changed))
