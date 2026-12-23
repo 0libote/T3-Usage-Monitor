@@ -373,6 +373,11 @@ def async_register_dashboard(hass: HomeAssistant, entry) -> None:
                 pass
 
     entry.async_on_unload(cleanup)
+    _listen_for_dashboard_updates(hass, entry, dashboard)
+
+
+def _listen_for_dashboard_updates(hass: HomeAssistant, entry, dashboard: T3Dashboard) -> None:
+    """Refresh the layout on coordinator and relevant registry changes until unload."""
 
     @callback
     def _refresh() -> None:
