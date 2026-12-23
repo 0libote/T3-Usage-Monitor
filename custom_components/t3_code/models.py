@@ -224,8 +224,10 @@ def _build_period_readings(
 ) -> None:
     """Add today/month usage sensors for every provider present."""
     known_providers = sorted({b["provider"] for b in buckets})
+    period_end = today.isoformat()
     for period, start in (("today", today), ("month", today.replace(day=1))):
-        selected = [b for b in buckets if start.isoformat() <= b["day"] <= today.isoformat()]
+        period_start = start.isoformat()
+        selected = [b for b in buckets if period_start <= b["day"] <= period_end]
         reset = datetime.combine(start, time.min, ZoneInfo(time_zone))
         for provider in [None, *known_providers]:
             _build_provider_readings(
@@ -233,8 +235,8 @@ def _build_period_readings(
                 selected,
                 provider,
                 period,
-                start,
-                today,
+                period_start,
+                period_end,
                 time_zone,
                 reset,
                 incomplete,
@@ -247,8 +249,8 @@ def _build_provider_readings(
     selected: list[dict[str, Any]],
     provider: str | None,
     period: str,
-    start: date,
-    today: date,
+    period_start: str,
+    period_end: str,
     time_zone: str,
     reset: datetime,
     incomplete: bool,
@@ -259,8 +261,8 @@ def _build_provider_readings(
     prefix = f"usage/{provider or 'all'}/{period}"
     label = f"{PROVIDER_NAMES.get(provider, provider)} " if provider else ""
     attrs = {
-        "period_start": start.isoformat(),
-        "period_end": today.isoformat(),
+        "period_start": period_start,
+        "period_end": period_end,
         "time_zone": time_zone,
         "incomplete": bool(incomplete),
         "unpriced_records": sum(b["unpricedRecords"] for b in group),
