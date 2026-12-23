@@ -116,7 +116,7 @@ async def test_new_window_updates_dashboard_after_entity_creation(hass, t3_serve
     config = await dashboard.async_load(False)
     provider = config["views"][0]["sections"][1]
     assert [card["name"] for card in provider["cards"][1]["cards"]] == ["5 hour", "Weekly"]
-    assert f"t3-code-{entry.entry_id}" in updates
+    assert updates == [f"t3-code-{entry.entry_id}"] * 2
     remove_listener()
 
 
